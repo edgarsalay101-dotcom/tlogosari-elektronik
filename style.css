@@ -1,0 +1,197 @@
+/* Tlogosari Elektronik – gaya tampilan (tema terang) */
+:root {
+  --ink: #14202E;
+  --ink-soft: #3C4858;
+  --muted: #5B6675;
+  --line: #E1E5EB;
+  --line-soft: #EEF1F5;
+  --bg: #F4F6F9;
+  --card: #FFFFFF;
+  --accent: #2563EB;
+  --accent-dark: #1D4ED8;
+  --amber: #B45309;
+  --radius: 12px;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", Inter, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+a { color: var(--ink-soft); text-decoration: none; }
+a:hover { color: var(--accent-dark); }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.muted { color: var(--muted); margin: 0; }
+.sm { font-size: 13px; }
+
+/* ---------- Header ---------- */
+.topbar { background: var(--card); border-bottom: 1px solid var(--line); }
+.topbar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0 40px; }
+
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0;
+  font-family: var(--font-head); font-weight: 700; font-size: 20px;
+  color: var(--ink);
+}
+.brand img { height: 36px; width: auto; }
+
+.nav { flex: 1; display: flex; gap: 28px; overflow-x: auto; }
+.nav a {
+  padding: 18px 4px 15px;
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+main { padding-top: 32px; padding-bottom: 24px; }
+
+/* ---------- Halaman ---------- */
+.view { display: flex; flex-direction: column; gap: 24px; }
+
+.page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  justify-content: space-between; gap: 16px;
+}
+h1 { margin: 0 0 4px; font-family: var(--font-head); font-size: 32px; line-height: 1.15; }
+h2 { margin: 0; font-family: var(--font-head); font-size: 18px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 16px; }
+.grow2 { flex: 2 1 520px; min-width: 0; }
+.grow1 { flex: 1 1 300px; min-width: 0; }
+
+/* ---------- Kartu ringkasan ---------- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.kpi { display: flex; flex-direction: column; align-items: flex-start; }
+.kpi strong { font-family: var(--font-head); font-size: 30px; line-height: 1.2; margin: 6px 0; }
+.kpi .muted { font-size: 13px; }
+
+/* ---------- Grafik & bar ---------- */
+#chart { margin-top: 12px; }
+#chart svg { display: block; width: 100%; height: auto; }
+
+#terlaris { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.bar-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.bar-row > span { width: 130px; flex: none; }
+.track { flex: 1; height: 12px; background: var(--line-soft); border-radius: 6px; }
+.fill { height: 12px; background: var(--accent); border-radius: 6px; }
+
+/* ---------- Tabel ---------- */
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th {
+  text-align: left; font-size: 12px; font-weight: 600; color: var(--muted);
+  text-transform: uppercase; letter-spacing: .05em;
+  padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+td { padding: 14px 12px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; }
+
+/* ---------- Badge ---------- */
+.badge {
+  display: inline-block; padding: 4px 10px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.b-restock, .b-keluar { background: #FFEDD5; color: #9A3412; }
+.b-aman { background: #DCFCE7; color: #166534; }
+.b-lebih, .b-masuk { background: #DBEAFE; color: #1E40AF; }
+h2 .badge { margin-left: 8px; vertical-align: middle; }
+
+/* ---------- Tombol & chip ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 10px 16px;
+  border: 1px solid #CBD2DC; border-radius: 999px; background: #fff;
+  font: 500 14px var(--font-body); color: var(--ink); cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.btn {
+  min-height: 44px; padding: 12px 18px; border: 0; border-radius: 8px;
+  font: 600 15px var(--font-body); cursor: pointer;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-warn { background: var(--amber); color: #fff; }
+.btn-warn:hover { background: #92400E; }
+.btn-ghost { background: #fff; color: var(--ink); border: 1px solid #CBD2DC; }
+
+.linkbtn { background: none; border: 0; padding: 8px 0; font: 500 13px var(--font-body); color: var(--muted); text-decoration: underline; cursor: pointer; }
+.aksi { background: none; border: 0; padding: 8px 4px; font: 600 14px var(--font-body); color: var(--accent-dark); cursor: pointer; }
+
+/* ---------- Formulir ---------- */
+.form { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.form .btn { align-self: flex-start; }
+.grid-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+.field input, .field select, .field textarea {
+  width: 100%; min-height: 44px; padding: 0 12px;
+  border: 1px solid #CBD2DC; border-radius: 8px;
+  font: 400 15px var(--font-body); color: var(--ink); background: #fff;
+}
+.field textarea { padding: 10px 12px; min-height: 88px; resize: vertical; }
+.field input:disabled { background: var(--line-soft); color: var(--muted); }
+.hint { margin: 0; min-height: 24px; color: var(--muted); font-size: 14px; }
+.hint b { color: var(--ink); }
+.hint .badge { margin-left: 6px; }
+.error { margin: 0; min-height: 20px; color: #9A3412; font-size: 14px; font-weight: 500; }
+
+/* ---------- Dialog & toast ---------- */
+dialog {
+  width: min(560px, 92vw); padding: 24px;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); background: #fff;
+}
+dialog::backdrop { background: rgba(20, 32, 46, .35); }
+dialog h2 { margin-bottom: 16px; }
+.dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 10;
+  transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+  padding: 12px 18px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink); font-weight: 500;
+  box-shadow: 0 6px 24px rgba(20, 32, 46, .14);
+  transition: opacity .2s, transform .2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.err { color: #9A3412; border-color: #FDBA74; }
+
+.topbar .linkbtn { margin-left: auto; padding: 12px 0; }
+
+/* ---------- Layar masuk ---------- */
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.login-card { width: min(420px, 100%); display: flex; flex-direction: column; gap: 16px; padding: 28px; }
+.login-card img { height: 56px; width: auto; align-self: flex-start; }
+.login-card h1 { font-size: 26px; margin: 0; }
+.login-card .btn { align-self: flex-start; }
+
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 26px; }
+  .bar-row > span { width: 110px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+}

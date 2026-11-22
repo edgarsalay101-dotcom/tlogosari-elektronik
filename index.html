@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tlogosari Elektronik – Panel Penjual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LAYAR MASUK (LOGIN) -->
+<div class="login" id="login-layar" hidden>
+  <form class="card login-card" id="form-login" novalidate>
+    <img src="logo.png" alt="Logo Tlogosari Elektronik">
+    <h1>Tlogosari Elektronik</h1>
+    <p class="muted">Masuk untuk membuka panel penjual.</p>
+    <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+    <label class="field"><span>Kata sandi</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="error" id="login-error" role="alert"></p>
+    <button class="btn btn-primary" type="submit">Masuk</button>
+  </form>
+</div>
+
+<!-- APLIKASI (tampil setelah login) -->
+<div id="app" hidden>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#ringkasan">
+        <img src="logo.png" alt="Logo Tlogosari Elektronik">
+        <span>Tlogosari Elektronik</span>
+      </a>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#ringkasan" data-view="ringkasan">Ringkasan</a>
+        <a href="#transaksi" data-view="transaksi">Barang Masuk &amp; Keluar</a>
+        <a href="#master" data-view="master">Data Master</a>
+      </nav>
+      <span class="badge b-lebih" id="tag-tamu" style="margin-right:16px" hidden>Mode lihat saja</span>
+      <button class="linkbtn" type="button" id="btn-keluar">Keluar</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HALAMAN 1: RINGKASAN -->
+    <section id="ringkasan" class="view" aria-labelledby="judul-ringkasan">
+      <div class="page-head">
+        <div>
+          <h1 id="judul-ringkasan">Ringkasan Penjualan &amp; Stok</h1>
+          <p class="muted" id="periode"></p>
+        </div>
+        <div class="chips" id="filter-kategori" role="group" aria-label="Filter kategori"></div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="row">
+        <div class="card grow2">
+          <h2>Tren penjualan per kategori</h2>
+          <p class="muted" id="insight"></p>
+          <div id="chart"></div>
+        </div>
+        <div class="card grow1">
+          <h2>Produk terlaris</h2>
+          <p class="muted">Unit terjual, 30 hari terakhir</p>
+          <div id="terlaris"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Status stok &amp; saran pengadaan</h2>
+        <p class="muted">Habis dalam = stok ÷ penjualan harian. Saran pesan = penjualan 30 hari − stok saat ini.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Produk</th><th>Stok</th><th>Terjual (30 hr)</th><th>Habis dalam</th><th>Status</th><th>Saran</th></tr>
+            </thead>
+            <tbody id="tbody-stok"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 2: BARANG MASUK & KELUAR -->
+    <section id="transaksi" class="view" aria-labelledby="judul-transaksi" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="judul-transaksi">Input Barang Masuk &amp; Keluar</h1>
+          <p class="muted">Stok bertambah saat barang masuk dan berkurang saat barang keluar.</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <form class="card form" id="form-masuk" novalidate>
+          <h2>Barang Masuk <span class="badge b-masuk">dari supplier</span></h2>
+          <div class="grid-fields">
+            <label class="field"><span>Tanggal</span><input type="date" name="tanggal" required></label>
+            <label class="field"><span>Supplier</span><select name="pihak" required></select></label>
+            <label class="field"><span>Produk</span><select name="produk" required></select></label>
+            <label class="field"><span>Jumlah (unit)</span><input type="number" name="jumlah" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field"><span>Harga beli per unit (Rp)</span><input type="number" name="harga" min="0" step="1" inputmode="numeric" required></label>
+          </div>
+          <p class="hint" id="hint-masuk" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">Simpan Barang Masuk</button>
+        </form>
+
+        <form class="card form" id="form-keluar" novalidate>
+          <h2>Barang Keluar <span class="badge b-keluar">penjualan</span></h2>
+          <div class="grid-fields">
+            <label class="field"><span>Tanggal</span><input type="date" name="tanggal" required></label>
+            <label class="field"><span>Pelanggan</span><select name="pihak" required></select></label>
+            <label class="field"><span>Produk</span><select name="produk" required></select></label>
+            <label class="field"><span>Jumlah (unit)</span><input type="number" name="jumlah" min="1" step="1" inputmode="numeric" required></label>
+            <label class="field"><span>Harga jual per unit (Rp)</span><input type="number" name="harga" min="0" step="1" inputmode="numeric" required></label>
+          </div>
+          <p class="hint" id="hint-keluar" aria-live="polite"></p>
+          <button class="btn btn-warn" type="submit">Simpan Barang Keluar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Riwayat terbaru</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Jenis</th><th>Produk</th><th>Jumlah</th><th>Pihak</th><th>Stok setelah</th></tr>
+            </thead>
+            <tbody id="tbody-riwayat"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HALAMAN 3: DATA MASTER -->
+    <section id="master" class="view" aria-labelledby="judul-master" hidden>
+      <div class="page-head">
+        <div>
+          <h1 id="judul-master">Data Master</h1>
+          <p class="muted">Kelola produk, supplier, pelanggan, dan ulasan di satu tempat.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="btn-tambah">+ Tambah Produk</button>
+      </div>
+
+      <div class="chips" id="tabs-master" role="group" aria-label="Jenis data"></div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead id="thead-master"></thead>
+            <tbody id="tbody-master"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-judul">
+  <form id="form-master" novalidate>
+    <h2 id="dlg-judul"></h2>
+    <div class="grid-fields" id="dlg-fields"></div>
+    <p class="error" id="dlg-error" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn btn-ghost" type="button" id="dlg-batal">Batal</button>
+      <button class="btn btn-primary" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Urutan penting: library Supabase, lalu config, lalu aplikasi -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
