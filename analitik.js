@@ -108,19 +108,23 @@ function renderAnalitik() {
   if (TRX.galat) { $('#chart').innerHTML = $('#chart-uang').innerHTML = `<p class="error">Gagal memuat transaksi: ${esc(TRX.galat)}</p>`; return; }
 
   // Penjualan
-  const p = PER.jual, r = rentang(p), jual = penjualan();
+  const p = PER.jual, r = rentang(p), semuaJual = penjualan();
   kontrol('jual', p, r);
+  const daftarProduk = S.produk.filter(x => !filterKat || x.kategori_id === filterKat);
+  if (!daftarProduk.some(x => x.id === p.produk)) p.produk = (daftarProduk[0] || {}).id;
+  const produkDipilih = byId(S.produk, p.produk);
+  $('#ctl-jual').insertAdjacentHTML('beforeend', `<label class="field" style="max-width:360px"><span>Produk</span><select id="pilih-produk" aria-label="Pilih produk">${daftarProduk.map(x => `<option value="${x.id}"${x.id === p.produk ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select></label>`);
+  const jual = semuaJual.filter(t => t.produk_id === p.produk);
   const kini = antara(jual, r.a, r.ujung), lalu = antara(jual, r.pa, r.pb);
   const hari = Math.max(1, selisih(r.a, r.ujung) + 1);
   $('#ringkas-jual').innerHTML = kotak([['Unit terjual', unitDari(kini)], ['Omzet', rp(omzet(kini))],
     ['Rata-rata per hari', (unitDari(kini) / hari).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' unit'],
     ['Omzet vs periode sebelumnya', persen(omzet(kini), omzet(lalu))]]);
-  $('#insight').textContent = kini.length ? 'Unit terjual per kategori.' : 'Belum ada penjualan pada periode ini.';
-  const kats = S.kategori.filter(k => !filterKat || k.id === filterKat);
-  grafik('#chart', r.daftar.map(x => x.l), kats.map(k => ({
-    n: k.nama, c: (WARNA[k.id] || WARNA[3]).c,
-    d: r.daftar.map(x => unitDari(antara(jual, x.a, x.b).filter(t => (byId(S.produk, t.produk_id) || {}).kategori_id === k.id)))
-  })));
+  $('#insight').textContent = kini.length ? `Unit terjual: ${produkDipilih ? produkDipilih.nama : ''}.` : 'Belum ada penjualan produk ini pada periode ini.';
+  grafik('#chart', r.daftar.map(x => x.l), [{
+    n: produkDipilih ? produkDipilih.nama : 'Produk', c: (WARNA[produkDipilih && produkDipilih.kategori_id] || WARNA[3]).c,
+    d: r.daftar.map(x => unitDari(antara(jual, x.a, x.b)))
+  }]);
 
   // Perbandingan cepat (selalu relatif terhadap hari ini) dan per tahun
   const t = today(), y = +t.slice(0, 4), sm = senin(t), bl = awalBulan(t), bp = awalBulan(t, -1);
@@ -130,10 +134,10 @@ function renderAnalitik() {
     ['Minggu ini vs minggu lalu', sm, geser(sm, -7), geser(t, -7)],
     ['Bulan ini vs bulan lalu', bl, bp, batas(geser(bp, selisih(bl, t)), geser(bl, -1))],
     ['Tahun ini vs tahun lalu', y + '-01-01', (y - 1) + '-01-01', (y - 1) + t.slice(4).replace('02-29', '02-28')]
-  ].map(([n, a, pa, pb]) => { const x = omzet(antara(jual, a, t)), z = omzet(antara(jual, pa, pb)); return `<tr><td>${n}</td><td>${rp(x)}</td><td>${rp(z)}</td><td>${persen(x, z)}</td></tr>`; });
+  ].map(([n, a, pa, pb]) => { const x = omzet(antara(semuaJual, a, t)), z = omzet(antara(semuaJual, pa, pb)); return `<tr><td>${n}</td><td>${rp(x)}</td><td>${rp(z)}</td><td>${persen(x, z)}</td></tr>`; });
   let prev = null;
   const tahunan = tahunData().map(th => {
-    const l = jual.filter(x => x.tanggal.startsWith(th)), o = omzet(l);
+    const l = semuaJual.filter(x => x.tanggal.startsWith(th)), o = omzet(l);
     const baris = `<tr><td>${th}${+th === y ? ' (berjalan)' : ''}</td><td>${unitDari(l)}</td><td>${rp(o)}</td><td>${prev === null || +th === y ? '—' : persen(o, prev)}</td></tr>`;
     prev = o; return baris;
   });
@@ -190,6 +194,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.stok) { e.preventDefault(); bukaStok(e.target); }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'pilih-produk') { PER.jual.produk = +e.target.value; renderAnalitik(); return; }
   const c = e.target.closest('.ctl');
   if (!c || !e.target.value) return;
   const p = PER[c.dataset.k], f = e.target.dataset.f, v = e.target.value;
