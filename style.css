@@ -195,3 +195,14 @@ dialog h2 { margin-bottom: 16px; }
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: none; }
 }
+/* ===== Fitur baru: filter periode, grafik, popup stok ===== */
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ctl select,.ctl input{font:inherit;padding:6px 8px;border:1px solid #E1E5EB;border-radius:8px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:12px 0}
+.mini strong{display:block;font-size:1.15rem}
+.gulir{overflow-x:auto}
+.gulir svg{display:block;height:auto}
+.tip{min-height:1.4em;font-size:13px;font-weight:600}
+[data-stok]{cursor:pointer}
+dialog.dlg-lebar{width:min(760px,94vw);max-width:94vw;padding:0}
+.dlg-lebar .isi{padding:20px}

@@ -9,7 +9,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const ymd = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-const today = () => ymd(new Date());
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
 const tgl = iso => { const [, m, d] = String(iso).slice(0, 10).split('-'); return (+d) + ' ' + BULAN[+m - 1]; };
 const byId = (arr, id) => arr.find(x => x.id === id);
@@ -40,6 +40,7 @@ async function muatData() {
       .order('tanggal', { ascending: false }).order('dibuat_pada', { ascending: false }).order('id', { ascending: false }).limit(8))
   ]);
   S = { kategori, supplier, pelanggan, produk, ulasan, status, tren, riwayat };
+  await muatTransaksi();
 }
 
 async function refresh() {
@@ -80,7 +81,8 @@ function renderRingkasan() {
     kpi('Produk perlu restock', nR, '<span class="badge b-restock">Stok habis &lt; 14 hari</span>') +
     kpi('Produk stok berlebih', nL, '<span class="badge b-lebih">Stok &gt; 60 hari penjualan</span>');
 
-  renderChart();
+  renderAnalitik();
+  if ($('#dlg-stok').open) isiStok();
 
   const top = rows.filter(r => r.terjual_30 > 0).sort((a, b) => b.terjual_30 - a.terjual_30).slice(0, 5);
   const mx = top.length ? top[0].terjual_30 : 1;
@@ -99,51 +101,6 @@ function renderRingkasan() {
         <td><span class="badge b-${KELAS[r.status]}">${LABEL[r.status]}</span></td>
         <td>${saran(r)}</td></tr>`).join('')
     : '<tr><td colspan="6" class="empty">Belum ada produk. Tambahkan lewat Data Master.</td></tr>';
-}
-
-function renderChart() {
-  const kats = S.kategori.filter(k => !filterKat || k.id === filterKat);
-  const series = kats.map(k => {
-    const a = Array(10).fill(0);
-    S.tren.filter(t => t.kategori_id === k.id).forEach(t => { if (t.blok >= 0 && t.blok < 10) a[t.blok] = t.terjual; });
-    return { k, a };
-  });
-  const semuaNol = series.every(s => s.a.every(v => v === 0));
-  const max = Math.max(1, ...series.flatMap(s => s.a));
-  const step = max <= 30 ? 10 : max <= 60 ? 20 : max <= 150 ? 50 : Math.ceil(max / 4 / 50) * 50;
-  const top = Math.ceil(max / step) * step;
-  const L = 40, R = 620, T = 20, B = 200;
-  const X = i => L + i * (R - L) / 9, Y = v => B - v / top * (B - T);
-
-  let g = '';
-  for (let v = 0; v <= top; v += step)
-    g += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E1E5EB"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#5B6675">${v}</text>`;
-  const contoh = S.tren.filter(t => series.length && t.kategori_id === series[0].k.id);
-  [0, 3, 6, 9].forEach(i => {
-    const b = contoh.find(t => t.blok === i);
-    if (b) g += `<text x="${X(i)}" y="222" text-anchor="middle" font-size="12" fill="#5B6675">${tgl(b.tanggal_blok)}</text>`;
-  });
-
-  const labels = [];
-  series.forEach(s => {
-    const w = WARNA[s.k.id] || WARNA[3];
-    g += `<polyline fill="none" stroke="${w.c}" stroke-width="3" stroke-linejoin="round" ${w.d ? `stroke-dasharray="${w.d}"` : ''} points="${s.a.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`;
-    labels.push({ y: Y(s.a[9]) + 4, t: s.k.nama.replace('Peralatan ', ''), c: w.t });
-  });
-  labels.sort((a, b) => a.y - b.y).forEach((l, i, arr) => {
-    if (i && l.y - arr[i - 1].y < 16) l.y = arr[i - 1].y + 16;
-    g += `<text x="${R + 10}" y="${l.y}" font-size="12" font-weight="600" fill="${l.c}">${esc(l.t)}</text>`;
-  });
-  $('#chart').innerHTML = `<svg viewBox="0 0 720 236" role="img" aria-label="Grafik garis penjualan per kategori selama 30 hari terakhir">${g}</svg>`;
-
-  const arah = s => {
-    const a = s.a.slice(0, 5).reduce((x, y) => x + y, 0), b = s.a.slice(5).reduce((x, y) => x + y, 0);
-    if (a + b === 0) return 'belum ada penjualan';
-    return b > a * 1.15 ? 'naik' : b < a * .85 ? 'turun' : 'datar';
-  };
-  $('#insight').textContent = semuaNol
-    ? 'Belum ada penjualan pada periode ini.'
-    : 'Unit terjual per 3 hari. ' + series.map(s => `${s.k.nama.replace('Peralatan ', '')} ${arah(s)}`).join(', ') + '.';
 }
 
 /* ============ Halaman 2: Barang masuk & keluar ============ */

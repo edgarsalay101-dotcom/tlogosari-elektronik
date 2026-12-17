@@ -60,14 +60,24 @@
       <div class="row">
         <div class="card grow2">
           <h2>Tren penjualan per kategori</h2>
+          <div id="ctl-jual"></div>
+          <div id="ringkas-jual"></div>
           <p class="muted" id="insight"></p>
           <div id="chart"></div>
+          <div id="banding"></div>
         </div>
         <div class="card grow1">
           <h2>Produk terlaris</h2>
           <p class="muted">Unit terjual, 30 hari terakhir</p>
           <div id="terlaris"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h2>Pemasukan &amp; pengeluaran</h2>
+        <div id="ctl-uang"></div>
+        <div id="ringkas-uang"></div>
+        <div id="chart-uang"></div>
       </div>
 
       <div class="card">
@@ -171,11 +181,21 @@
   </form>
 </dialog>
 
+<dialog id="dlg-stok" class="dlg-lebar" aria-labelledby="stok-judul">
+  <div class="isi">
+    <h2 id="stok-judul"></h2>
+    <p class="muted" id="stok-ket"></p>
+    <div class="table-wrap" id="stok-isi"></div>
+    <div class="dlg-actions"><button class="btn btn-ghost" type="button" id="stok-tutup">Close</button></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Urutan penting: library Supabase, lalu config, lalu aplikasi -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="analitik.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
